@@ -110,9 +110,11 @@ import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm')
         temporary.remove();
         if (!copied) throw new Error('Clipboard unavailable');
       }
+      window.dispatchEvent(new CustomEvent('fantasy:copy'));
       showToast(message || 'Summary copied.');
       return true;
     } catch (_) {
+      window.dispatchEvent(new CustomEvent('fantasy:copy-failed'));
       showToast('Clipboard permission was blocked.', true);
       return false;
     }
@@ -295,6 +297,7 @@ import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm')
   }
 
   function analyze() {
+    window.dispatchEvent(new CustomEvent('fantasy:analyze-start'));
     const input = refs.input.value.trim();
     if (!input) {
       showToast('Paste subscription data first.', true);
@@ -307,6 +310,7 @@ import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm')
     });
     state.records = result.records;
     state.detectedFormat = result.detectedFormat;
+    window.dispatchEvent(new CustomEvent('fantasy:analyze-complete', { detail: { count: result.records.length, stats: result.stats, format: result.detectedFormat } }));
     state.filter = 'all';
     state.search = '';
     refs.search.value = '';
@@ -341,6 +345,7 @@ import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm')
     });
     render();
     refs.input.focus();
+    window.dispatchEvent(new CustomEvent('fantasy:clear'));
     showToast('Input and results cleared.');
   }
 
@@ -403,11 +408,13 @@ import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm')
     const content = Core.serializeRecords(state.records, format);
     const mime = format === 'json' ? 'application/json' : (format === 'csv' ? 'text/csv' : 'text/plain');
     downloadFile(content, format, mime);
+    window.dispatchEvent(new CustomEvent('fantasy:export', { detail: { format: format } }));
     showToast(`${format.toUpperCase()} summary exported without sensitive fields.`);
   }
 
   function setFilter(filter) {
     state.filter = filter;
+    window.dispatchEvent(new CustomEvent('fantasy:filter', { detail: { filter: filter } }));
     document.querySelectorAll('[data-filter]').forEach(button => {
       const active = button.dataset.filter === filter;
       button.classList.toggle('is-active', active);

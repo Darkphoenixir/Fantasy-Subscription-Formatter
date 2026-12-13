@@ -1,11 +1,12 @@
 {
   "name": "fantasy-subscription-formatter",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
-  "description": "Privacy-first local subscription metadata parser with automatic expiry calculation.",
+  "description": "Privacy-first subscription metadata formatter with a local, interactive sentient archive interface.",
   "license": "MIT",
   "scripts": {
-    "test": "node test-core.js"
+    "test": "node test-core.js",
+    "check": "node --check app.js && node --check organism.js && node --check formatter-core.js && npm test"
   },
   "repository": {
     "type": "git",

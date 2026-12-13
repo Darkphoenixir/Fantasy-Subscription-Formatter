@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0 - 2026-12-13
+
+### Living interface
+- Added an original Canvas 2D archive organism with spring gaze tracking, micro-saccades, breathing, blinking, pupil response, idle rest, neural filaments, glyph drift, particles, and shockwaves.
+- Added distinct organism reactions for typing, file drops, parsing, successful recognition, uncertain input, copying, exporting, clearing, filtering, and search.
+- Added live focus/arousal/input telemetry and controls for personality, iris palette, motion intensity, and autonomous rest.
+- Added a dark crimson visual system, an optional bone appearance, and a responsive neural-control panel.
+- Added GSAP sequencing and Motion interaction feedback while preserving CSS and reduced-motion fallbacks.
+- Kept all sensory behavior local to the page; no microphone, audio capture, or desktop sensor is enabled.
+
+
 ## 3.0.0 - 2026-12-13
 
 ### Changed

@@ -117,3 +117,27 @@ The tests use synthetic placeholder records and verify that sensitive values do 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## The living archive
+
+The interface includes an original, local-only Canvas 2D organism inspired by the interaction model in CRIMSON EYE / SENTIENT. It is not a static mascot or a wallpaper pasted behind the app: it has a small behavioral state model and responds to the work happening on the page.
+
+- Pointer movement drives spring-smoothed gaze and occasional micro-saccades.
+- The eye blinks, breathes, focuses, changes pupil size, and gradually rests when idle.
+- Typing and file drops produce curiosity responses.
+- Parsing produces a thinking sequence, then a recognition or uncertainty response.
+- Copy, export, clear, filtering, and search each produce different reactions.
+- Neural telemetry exposes focus, arousal, and input activity.
+- Neural controls let you change personality, iris palette, motion intensity, and autonomous rest.
+- A light/bone appearance is available without changing the organism's crimson stage.
+
+### Motion architecture
+
+The animation system is deliberately curated rather than loading every animation package available:
+
+- **Custom Canvas 2D simulation** renders the eye, iris, eyelids, filaments, particles, glyph field, and shockwaves.
+- **GSAP** sequences the organism's entrance, parse response, and larger state transitions.
+- **Motion** adds spring-like feedback to controls and touch targets.
+- **CSS** handles focus states, palette transitions, telemetry bars, scan texture, and reduced-motion fallbacks.
+
+No microphone, audio stream, desktop sensor, account connection, or remote animation service is enabled. The organism responds only to interactions with this page. Parsing and rendering remain local to the browser.
