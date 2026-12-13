@@ -262,7 +262,10 @@
       _sourceText: lines.join(' ')
     };
     lines.forEach(line => {
-      if (hasCredentialPair(line)) raw.credentialDetected = true;
+      if (hasCredentialPair(line)) {
+        raw.credentialDetected = true;
+        raw.sensitiveFieldsRedacted += 2; // inline email:password pairs contain two discarded fields
+      }
       extractPairs(line).forEach(pair => applyPair(raw, pair));
     });
     return raw;
