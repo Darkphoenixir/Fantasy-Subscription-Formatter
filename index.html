@@ -1,1 +1,186 @@
-<meta http-equiv="refresh" content="0; URL='Magical-Subscription-Formatter.html'" />
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="A private, browser-based workspace for organizing subscription metadata and estimating expiry dates.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fantasy Subscription Formatter">
+  <meta property="og:description" content="Organize subscription metadata, calculate expiry dates, and export clean summaries locally.">
+  <meta property="og:url" content="https://darkphoenixir.github.io/Fantasy-Subscription-Formatter/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://darkphoenixir.github.io/Fantasy-Subscription-Formatter/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Fantasy - Subscription Formatter</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Fantasy home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-copy">
+          <strong>Fantasy</strong>
+          <span>Subscription workspace</span>
+        </span>
+      </a>
+
+      <div class="topbar-meta">
+        <span class="local-indicator"><span class="status-dot"></span> Local processing</span>
+        <span class="date-chip" id="today-label">Today</span>
+      </div>
+
+      <a class="top-link" href="https://github.com/Darkphoenixir/Fantasy-Subscription-Formatter" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="main-content" id="top">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">SUBSCRIPTION DATA</div>
+        <h1 id="page-title">Records, made clear.</h1>
+        <p>Paste a messy export. Keep the subscription details that matter, with expiry dates calculated for you.</p>
+      </section>
+
+      <section class="input-panel surface" aria-labelledby="input-title">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">01 / INPUT</div>
+            <h2 id="input-title">Add raw data</h2>
+          </div>
+          <div class="input-actions">
+            <button class="button button-quiet" id="paste-btn" type="button">Paste</button>
+            <button class="button button-quiet" id="load-file-btn" type="button">Load file</button>
+            <button class="button button-quiet" id="example-btn" type="button">Try example</button>
+            <button class="button button-quiet button-danger" id="clear-btn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="editor-shell" id="drop-zone">
+          <label class="visually-hidden" for="raw-input">Paste subscription data</label>
+          <textarea id="raw-input" aria-describedby="privacy-note input-hint" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Plan = 1 Month | ExpireDate = 2027-01-06 | PaymentMethod = PayPal\nStatus = ACTIVE | Plan = [Monthly] | Next Renew = [2027-01-06] | Bundle = True\n\nPaste multiple records in any order. Blank lines are optional."></textarea>
+          <div class="editor-footer">
+            <span id="input-count">0 characters</span>
+            <span class="drop-hint">Drop a TXT, CSV, TSV, JSON or LOG file here</span>
+          </div>
+        </div>
+
+        <div class="input-bottom">
+          <p class="privacy-inline" id="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.7 7.8 7 10 4.3-2.2 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg><span>Passwords, email addresses, license codes and tokens are discarded before results are created.</span></p>
+          <div class="parse-controls">
+            <label class="date-order-label" for="date-order">Ambiguous dates</label>
+            <select id="date-order" aria-label="Interpret ambiguous dates">
+              <option value="auto">Auto detect</option>
+              <option value="dmy">Day / Month / Year</option>
+              <option value="mdy">Month / Day / Year</option>
+            </select>
+            <button class="button button-primary" id="parse-btn" type="button">
+              Analyze records <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <p class="input-hint" id="input-hint">Dates are recalculated from the current local date. Reported DaysLeft values are never trusted.</p>
+        <input id="file-input" type="file" accept=".txt,.csv,.tsv,.json,.log,text/plain,text/csv,application/json" hidden>
+      </section>
+
+      <section class="results-section" id="results-panel" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <div class="section-kicker">02 / OVERVIEW</div>
+            <h2 id="results-title">Results <span class="count-pill" id="results-count" aria-live="polite">0</span></h2>
+            <p id="result-subtitle" aria-live="polite">Your parsed subscription metadata will appear here.</p>
+          </div>
+          <div class="result-actions">
+            <button class="button button-quiet" id="copy-all-btn" type="button" disabled>Copy all</button>
+            <label class="visually-hidden" for="export-format">Export format</label>
+            <select id="export-format" aria-label="Export format">
+              <option value="txt">TXT</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+            </select>
+            <button class="button button-primary button-export" id="export-btn" type="button" disabled>Export</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="Subscription summary">
+          <div class="stat-item"><span class="stat-label">Records</span><strong id="stat-total">0</strong></div>
+          <div class="stat-item"><span class="stat-label">Expiring soon</span><strong id="stat-expiring">0</strong></div>
+          <div class="stat-item"><span class="stat-label">Expired</span><strong id="stat-expired">0</strong></div>
+          <div class="stat-item"><span class="stat-label">No expiry date</span><strong id="stat-no-expiry">0</strong></div>
+        </div>
+
+        <div class="results-toolbar">
+          <div class="filter-list" role="group" aria-label="Filter records">
+            <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-button" type="button" data-filter="expiring" aria-pressed="false">Expiring</button>
+            <button class="filter-button" type="button" data-filter="expired" aria-pressed="false">Expired</button>
+            <button class="filter-button" type="button" data-filter="no-expiry" aria-pressed="false">No date</button>
+            <button class="filter-button" type="button" data-filter="issues" aria-pressed="false">Review</button>
+          </div>
+          <div class="result-tools">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <span class="visually-hidden">Search metadata</span>
+              <input id="result-search" type="search" placeholder="Search plan, status, payment..." autocomplete="off">
+            </label>
+            <label class="visually-hidden" for="sort-by">Sort records</label>
+            <select id="sort-by" aria-label="Sort records">
+              <option value="soonest">Expiry: soonest</option>
+              <option value="latest">Expiry: latest</option>
+              <option value="source">Input order</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap surface" id="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-number">#</th>
+                <th scope="col">Service / Plan</th>
+                <th scope="col">Status</th>
+                <th scope="col">Expiry date</th>
+                <th scope="col">Days left</th>
+                <th scope="col" class="col-payment">Payment</th>
+                <th scope="col" class="col-bundle">Bundle</th>
+                <th scope="col" class="col-action"> </th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state">
+            <div class="empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 7h8M8 11h7"/></svg></div>
+            <h3>No records yet</h3>
+            <p>Paste subscription data above and select <strong>Analyze records</strong>.</p>
+          </div>
+          <div class="empty-state" id="no-filter-results" hidden>
+            <h3>No matching records</h3>
+            <p>Try another search or filter.</p>
+          </div>
+        </div>
+
+        <div class="results-footnote" id="results-footnote" hidden>
+          <span class="footnote-dot"></span>
+          <span id="redaction-summary">Sensitive fields were discarded.</span>
+          <span class="footnote-separator">·</span>
+          <span id="format-summary">Detected format: text</span>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>Fantasy <span class="footer-separator">/</span> Private by design</span>
+        <span>All parsing happens in this browser. No account data is uploaded.</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="formatter-core.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" referrerpolicy="no-referrer"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

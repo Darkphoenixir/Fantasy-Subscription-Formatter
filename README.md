@@ -1,107 +1,119 @@
-# ✨ Arcane Subscription Formatter ✨
+# Fantasy Subscription Formatter v3.0
 
-An enchanted utility that transmutes chaotic, raw subscription data into beautifully formatted, easy-to-read scrolls. This powerful formatter is designed to intelligently parse a wide variety of input formats, identify numerous data fields, and present subscription information with thematic emojis and an arcane aesthetic.
+[**Launch the public app**](https://darkphoenixir.github.io/Fantasy-Subscription-Formatter/) · [Source repository](https://github.com/Darkphoenixir/Fantasy-Subscription-Formatter)
 
-## 🔮 Quick Links
+A minimal, browser-based workspace for turning inconsistent subscription exports into clean metadata summaries with expiry estimates.
 
-- **[Launch the Arcane Formatter](https://darkphoenixir.github.io/Fantasy-Subscription-Formatter/Magical-Subscription-Formatter.html)** - Open the application directly from GitHub Pages.
-- [View the Source Code](./Magical-Subscription-Formatter.html) - Delve into the complete HTML, CSS, and JavaScript.
+**No account data is uploaded.** Parsing happens in the current browser tab. Email addresses, passwords, license codes, tokens, keys, cookies, sessions, and account identifiers are discarded before results are created. They are never shown in the results table, copied, or exported.
 
-   *(Consider updating your screenshot here if the UI has changed significantly, or add a new one showing the more complex data handling.)*
-   ![Arcane Subscription Formatter](./images/screenshot.png) <!-- Update if needed -->
+## What it recognizes
 
-## 🌟 Features
+The parser accepts mixed text and common structured formats, including:
 
--   **Immersive Arcane UI:** A rich, fantasy-themed interface complete with captivating animations, particle effects, and a mystical portal.
--   **Intelligent Line-by-Line Parsing:** Robustly processes each line of input, extracting credentials and detailed key-value data.
--   **Advanced Field Recognition:** Dynamically identifies a wide array of fields including email, password, plan details, expiration dates, payment information, country, provider, and much more.
--   **Dynamic & Thematic Formatting:** Automatically applies appropriate emojis and styling to each recognized field for clarity and visual appeal.
--   **Customizable Password Cleaning:** Removes unwanted tags or artifacts from passwords using default and user-defined regex patterns.
--   **Line Artifact Removal:** Cleans up common line-level noise (e.g., `@Username` tags) before parsing.
--   **Error Resilience:** Gracefully handles malformed or inconsistent inputs with error recovery and aggressive parsing options.
--   **Copy to Grimoire:** One-click copying of the transmuted output.
--   **Responsive Design:** Adapts seamlessly to desktops, tablets, and mobile devices.
--   **Advanced Glyphs Settings:** Fine-tune parsing behavior with options for aggressive parsing, multi-strategy (future), deep field inspection, error recovery, and artifact removal.
--   **Dynamic Legend:** The "Lexicon of Arcane Symbols" updates based on the fields and emojis used by the formatter.
+- Subscription-only key/value lines such as `Plan = Monthly | ExpireDate = 2027-01-06 | PaymentMethod = PayPal`.
+- Credential-prefixed lines with safe metadata, such as `sample@example.test:DEMO-ONLY | Code: DEMO-CODE | Expiry: 2027-01-06`. The credential and code are discarded; only the expiry metadata is retained.
+- Expiry variants such as `Expiry`, `ExpireDate`, `Expiration`, `Expires`, and `Next Renew`, including bare labels such as `Expiry 2027-07-09` without a colon.
+- Numbered service records with `Status`, `Plan`, `Next Renew`, and `Bundle` fields.
+- Multi-line labeled blocks such as `Plan: Premium`, `Status: Active`, and `ExpireDate: 2027-01-06`.
+- CSV and TSV tables with recognized metadata columns.
+- JSON objects and arrays with recognized metadata fields.
+- Mixed batches with blank lines, repeated separators, trailing backslashes, and copied HTML spacing entities.
 
-## 🧙‍♂️ How It Works
+The parser is designed to recognize common account-export shapes, not every possible proprietary format. Unknown fields are ignored rather than copied into results because they may contain sensitive values.
 
-1.  Paste your raw subscription glyphs (data) into the "Input Raw Glyphs" cauldron.
-2.  Adjust "Advanced Glyphs Settings" if needed, including custom password tag removal patterns.
-3.  Click the "Transmute Data" button.
-4.  Behold as your chaotic data is alchemically transformed into an "Enchanted Scroll" of neatly formatted information.
-5.  Copy the result to your digital "Grimoire" (clipboard) with a single click.
+## Supported metadata
 
-## 📋 Input Format Examples
+The results can include:
 
-The formatter is designed to handle data where each line typically represents an account:
+- Service / provider
+- Plan / subscription tier
+- Source status
+- Expiry date
+- Calculated days remaining
+- Payment method
+- Bundle status
+- Billing cycle
+- Country / market / region
+- Price and currency
 
-**Primary Expected Format:**
-`email@example.com:YourPassword123 | Plan = Premium Yearly | ExpireDate = 2025-12-31 | Country = US | AutoRenew = true`
+Sensitive fields are deliberately excluded:
 
-**It can also handle variations like:**
-`user@domain.net:SecretPass | ProductName = VPN Basic | Next Renewal Date = January 5, 2026 | Provider = Nord`
-`another@email.org:Pass!@# | IsFreeTrial = false | Purchase Date = 2023-01-01 | PaymentMethod = PayPal | @SomeTagToRemove`
+- Email addresses and usernames
+- Passwords and login combinations
+- License keys, PC keys, codes, and tokens
+- Cookies, sessions, API keys, and authorization values
+- Account, customer, order, and subscription identifiers
 
-The parser intelligently extracts the `email:password` pair and then processes the remaining part of the line as `Key = Value` pairs separated by `|`. Values enclosed in `[square brackets]` will have the brackets removed.
+## Expiry calculation
 
-## 🎨 Formatting & Emojis (Examples)
+The expiry date is the source of truth. A reported `DaysLeft` value is ignored.
 
-The formatter uses a rich set of emojis. Here are a few common ones:
+```text
+Days left = expiry date - current local calendar date
+```
 
--   📧 **Email:** `email@example.com`
--   🔑 **Password:** `` `YourPassword123` `` (in monospace)
--   📜 **Plan:** `Premium Yearly`
--   ⏳ **Expire Date:** `2025-12-31`
--   🛍️ **Purchase Date:** `2024-01-15`
--   ⏱️ **Days Left:** `365` (if present)
--   🔄 **Auto Renew:** `✅ Yes` / `❌ No` (only if explicitly found)
--   💳 **Payment Method:** `Credit Card`
--   🌍 **Country:** `US`
--   ⚙️ **Provider:** `Netflix`
--   ... and many more! (See the dynamic "Lexicon of Arcane Symbols" in the app)
+Supported date formats include:
 
-## ⚙️ Advanced Glyphs Settings
+- `YYYY-MM-DD`, `YYYY/MM/DD`, and `YYYY.MM.DD`
+- `YYYYMMDD`
+- `16 Dec 2027` and `December 16, 2027`
+- Numeric `DD/MM/YYYY` or `MM/DD/YYYY` when the date order is selected
 
-Tailor the transmutation process with these powerful options:
+When a numeric date is ambiguous, Auto detect does not guess. Choose Day / Month / Year or Month / Day / Year to calculate it. If a renewal field contains multiple dates, the record is marked for review instead of choosing one automatically.
 
--   **Aggressive Parsing:** Employs more lenient rules to extract data from highly irregular inputs.
--   **Multi-Strategy:** (Placeholder for future enhancements with diverse parsing engines).
--   **Deep Field Inspection:** More thoroughly attempts to normalize and identify various field names.
--   **Error Recovery:** Tries to salvage partial data even if full parsing of a line fails.
--   **Remove Password Tags:** Enables cleaning of passwords using the defined regex patterns.
--   **Remove Line Artifacts:** Strips common non-data tags (e.g., `@Username`) from lines before parsing.
--   **Password Tag Removal Patterns:** Add custom regular expressions to cleanse specific tags or text from passwords.
+Expiry states are derived from the current local date:
 
-## 🚀 Usage
+- Expired: fewer than 0 days remaining
+- Expires today: 0 days remaining
+- Expiring soon: 1 to 7 days remaining
+- Upcoming: more than 7 days remaining
+- No expiry: no unambiguous date was available
 
-Simply open the [Magical-Subscription-Formatter.html](https://darkphoenixir.github.io/Fantasy-Subscription-Formatter/Magical-Subscription-Formatter.html) file in any modern web browser. No server setup or installation is required!
+## Workspace
 
-## 💻 Technical Details
+- Clean, responsive light and dark appearance follows the operating system.
+- Paste text or load TXT, CSV, TSV, JSON, and LOG files.
+- Drag and drop local files into the input area.
+- Detect common record boundaries without requiring blank lines.
+- Search, filter, and sort parsed metadata.
+- Copy one sanitized record summary or the full sanitized summary.
+- Export sanitized TXT, CSV, or JSON.
+- Recalculate dates when the date interpretation changes.
+- Keyboard shortcut: `Ctrl + Enter` or `Cmd + Enter` to analyze.
 
-This arcane instrument is forged with:
+## Privacy model
 
--   HTML5
--   CSS3 (featuring intricate animations, transitions, and visual effects)
--   Vanilla JavaScript (ES6+ features, no external libraries for core functionality beyond FontAwesome)
+- No backend, analytics, account, or cloud-processing API.
+- Raw input is processed in memory in the current tab.
+- Parsed result objects contain only the supported metadata allowlist.
+- Sensitive fields are discarded during parsing and cannot appear in copy/export output.
+- Input and results are not written to localStorage.
+- Clear the input when finished, especially on a shared device.
 
-The `UltraFormatter` engine employs:
+The interface loads GSAP 3.15.1 and Motion 15.0.2 from jsDelivr for optional UI animation only. If either library is unavailable, parsing and export continue to work without those animations. User input is not sent to either library.
 
--   **Line-by-Line Processing:** Each line is treated as a potential account.
--   **Regex-Powered Extraction:** Sophisticated regular expressions for `email:password` and key-value pair separation.
--   **Dynamic Field Normalization:** Maps a wide variety of raw key names to standardized internal field names.
--   **Value Sanitization:** Handles boolean conversion and removes surrounding brackets from values.
--   **Configurable Artifact Removal:** User-defined patterns for password cleaning.
--   **Structured Output Generation:** Orders fields logically and applies thematic emojis.
+## Development
 
-## 📜 License
+No build step is required. Open `index.html` in a browser or serve the folder with any static web server.
 
-This project is licensed under the MIT License. Feel free to conjure, modify, and distribute this code!
+Run the parser regression suite:
 
-## 🧙‍♂️ Created By
+```bash
+npm test
+```
 
-Forged in the digital ether by [Darkphoenixir](https://github.com/Darkphoenixir) - The Fallen Angel.
+The tests use synthetic placeholder records and verify that sensitive values do not appear in result serialization.
 
----
+## Design references
 
-*This project was transmuted with ✨ arcane energies ✨ and a dash of ✨ ethereal code ✨*
+- [Apple Design Skill](https://github.com/dickwu/apple-design-skill)
+- [Apple Human Interface Guidelines: Layout](https://developer.apple.com/design/human-interface-guidelines/layout)
+- [Apple Human Interface Guidelines: Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+- [Apple Human Interface Guidelines: Typography](https://developer.apple.com/design/human-interface-guidelines/typography)
+- [Dribbble: Minimalist dashboard design](https://dribbble.com/search/minimalist-dashboard-design)
+- [GSAP Timeline documentation](https://gsap.com/docs/v3/GSAP/Timeline/)
+- [Motion JavaScript quick start](https://motion.dev/docs/quick-start)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

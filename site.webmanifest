@@ -1,0 +1,9 @@
+{
+  "name": "Fantasy Subscription Formatter",
+  "short_name": "Fantasy",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#f4f5f7",
+  "icons": []
+}
